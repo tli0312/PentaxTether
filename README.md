@@ -9,6 +9,12 @@ This repo holds two separate apps that work together:
 
 Tested with the K-1, KP and K-3 Mark III on an M3 MacBook Air. Both apps need macOS 14 Sonoma or later on Apple silicon.
 
+## Download
+
+Get the DMG with both apps from the [Releases page](../../releases/latest). Drag both apps to Applications.
+
+The apps aren't signed by Apple yet, so macOS blocks each one the first time you open it. Open the app, click Done, then go to System Settings > Privacy & Security, scroll down and click Open Anyway. You only need to do this once per app.
+
 ## Build
 
 Each app builds into a DMG with the Xcode Command Line Tools:
@@ -19,7 +25,7 @@ chmod +x scripts/*.sh
 scripts/make-dmg.sh
 ```
 
-The DMG is in `build/`. The apps are unsigned, so the first time you open one, right-click it and choose Open.
+The DMG is in `build/`. To build one DMG with both apps, run `scripts/make-release-dmg.sh` from the top of the repo (see [RELEASING.md](RELEASING.md)).
 
 See each app's README for how to use it.
 
