@@ -51,7 +51,7 @@ chmod +x scripts/*.sh
 scripts/make-dmg.sh
 ```
 
-This builds `build/PentaxTether.app` (arm64, ad-hoc signed) and `build/PentaxTether-0.1.2.dmg`. To build only the app, run `scripts/build-app.sh`.
+This builds `build/PentaxTether.app` (arm64, ad-hoc signed) and `build/PentaxTether-0.1.2.dmg`. To build only the app, run `scripts/build-app.sh`. For a universal app that also runs on Intel Macs, run `ARCHS="arm64 x86_64" scripts/make-dmg.sh` (needs full Xcode; it builds in `.build-universal`).
 
 Optional: `swift test` runs the tests, including a full connect, shoot and download run against a simulated camera.
 

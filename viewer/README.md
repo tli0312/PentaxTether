@@ -52,7 +52,7 @@ chmod +x scripts/*.sh
 scripts/make-dmg.sh
 ```
 
-This builds `build/Tether Viewer.app` (arm64, ad-hoc signed) and `build/TetherViewer-0.1.0.dmg`. To build only the app, run `scripts/build-app.sh`.
+This builds `build/Tether Viewer.app` (arm64, ad-hoc signed) and `build/TetherViewer-0.1.0.dmg`. To build only the app, run `scripts/build-app.sh`. For a universal app that also runs on Intel Macs, run `ARCHS="arm64 x86_64" scripts/make-dmg.sh` (needs full Xcode; it builds in `.build-universal`).
 
 Optional: `swift test` runs the unit tests for the session list, the finished-copy check and the launch options.
 
