@@ -2,7 +2,7 @@
 
 A native Apple silicon app for tethered shooting with a Pentax camera over USB. It takes the photo, downloads it straight into the folder Tether Viewer watches, and lets you change aperture, shutter speed, ISO and exposure compensation from the Mac. No Java, no Rosetta and no driver: it talks to the camera through macOS's own Image Capture framework (ImageCaptureCore).
 
-Version 0.1.2 · macOS 14 Sonoma or later · arm64 · unsigned by default · GPLv3
+Version 0.1.3 (in testing) · macOS 14 Sonoma or later · arm64 · unsigned by default · GPLv3
 
 PentaxTether and Tether Viewer are separate apps. PentaxTether saves each photo into a folder, and Tether Viewer shows the newest photo in that folder full screen. Run both.
 
@@ -19,6 +19,10 @@ Version 0.1.1 was first tested on 12 December 2026, and version 0.1.2 was tested
 | Interval shooting | Tested on the KP and K-3 Mark III |
 | Live view, autofocus only, focus near/far | Tested on all three |
 | Basic mode for an unknown camera | Low confidence: uses the camera's standard capture command |
+| 645Z download (standard PTP GetObject) | New in 0.1.3, tested only with the simulated camera so far |
+
+Changes in 0.1.3 (in testing):
+- **Downloads on the 645Z.** A 645Z user (firmware 1.30) reported that live view and the shutter worked but downloads failed with "Pentax.GetTransferCandidateFileInfo answered OperationNotSupported (0x2005)". The 645Z doesn't have Pentax's newer download commands. PentaxTether now fetches its photos with the standard PTP commands instead (GetObjectInfo, then GetPartialObject in blocks or GetObject) and tells the camera with Pentax 0x9003 that each one arrived. Any other body that answers 0x900B with OperationNotSupported switches to the same path. The K-1, KP and K-3 Mark III keep the path they were tested with.
 
 Changes in 0.1.2, from the test log:
 - **A camera with a full card connects properly.** Image Capture has to finish reading the card before the camera answers. 0.1.1 waited 8 s, so the K-3 Mark III fell back to basic mode. 0.1.2 waits up to 3 minutes and shows how many files it has read, and tries control mode again once the card has been read.
@@ -51,7 +55,7 @@ chmod +x scripts/*.sh
 scripts/make-dmg.sh
 ```
 
-This builds `build/PentaxTether.app` (arm64, ad-hoc signed) and `build/PentaxTether-0.1.2.dmg`. To build only the app, run `scripts/build-app.sh`. For a universal app that also runs on Intel Macs, run `ARCHS="arm64 x86_64" scripts/make-dmg.sh` (needs full Xcode; it builds in `.build-universal`).
+This builds `build/PentaxTether.app` (arm64, ad-hoc signed) and `build/PentaxTether-0.1.3.dmg`. To build only the app, run `scripts/build-app.sh`. For a universal app that also runs on Intel Macs, run `ARCHS="arm64 x86_64" scripts/make-dmg.sh` (needs full Xcode; it builds in `.build-universal`).
 
 Optional: `swift test` runs the tests, including a full connect, shoot and download run against a simulated camera.
 
@@ -59,7 +63,7 @@ If the build stops with a compiler error, send the error text. Version 0.1.1 fix
 
 ## Install
 
-1. Open `build/PentaxTether-0.1.2.dmg`.
+1. Open `build/PentaxTether-0.1.3.dmg`.
 2. Drag **PentaxTether** onto **Applications**.
 3. Open it from Applications or Spotlight. Because you built it on this Mac, macOS opens it without a warning.
 

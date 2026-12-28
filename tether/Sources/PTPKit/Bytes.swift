@@ -74,6 +74,16 @@ public struct ByteReader {
         return out
     }
 
+    /// PTP array of UINT32 (object handles, storage IDs).
+    public mutating func u32Array(limit: Int = 200_000) throws -> [UInt32] {
+        let count = Int(try u32())
+        guard count <= limit, count * 4 <= remaining else { throw PTPError.malformed("array of \(count) elements") }
+        var out: [UInt32] = []
+        out.reserveCapacity(count)
+        for _ in 0..<count { out.append(try u32()) }
+        return out
+    }
+
     /// Reads the UINT32 at an absolute offset without moving the cursor.
     public static func u32(_ bytes: [UInt8], at offset: Int) -> UInt32? {
         guard offset >= 0, offset + 4 <= bytes.count else { return nil }
