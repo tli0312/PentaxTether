@@ -171,13 +171,13 @@ final class EngineTests: XCTestCase {
         let task = Task { await engine.run() }
 
         await waitFor { events.first { if case .connected(let s) = $0 { return s } else { return nil } } != nil }
-        let summary = events.first { if case .connected(let s) = $0 { return s } else { return nil } }
+        let summary: CameraSummary? = events.first { if case .connected(let s) = $0 { return s } else { return nil } }
         XCTAssertEqual(summary?.model?.name, "K-1")
         XCTAssertEqual(summary?.vendorMode, true)
 
         await engine.enqueue(.capture(autofocus: true))
         await waitFor { events.first { if case .photoSaved(let p) = $0 { return p } else { return nil } } != nil }
-        let saved = events.first { if case .photoSaved(let p) = $0 { return p } else { return nil } }
+        let saved: SavedPhoto? = events.first { if case .photoSaved(let p) = $0 { return p } else { return nil } }
         XCTAssertEqual(saved?.url.lastPathComponent, "IMGP0001.JPG")
         XCTAssertEqual(writer.lock.sync { writer.files["IMGP0001.JPG"] }, cam.file)
         XCTAssertEqual(saved?.check, "JPEG, end marker present")
@@ -196,7 +196,7 @@ final class EngineTests: XCTestCase {
     }
 
     private func saved(_ events: EventBox) -> [SavedPhoto] {
-        events.lock.sync { events.events.compactMap { if case .photoSaved(let p) = $0 { return p } else { return nil } } }
+        events.lock.sync { events.events.compactMap { (e: TetherEvent) -> SavedPhoto? in if case .photoSaved(let p) = e { return p } else { return nil } } }
     }
 
     private func make645ZEngine(_ cam: FakePentaxCamera, writer: MemoryWriter, events: EventBox, pid: Int = 0x0167) -> TetherEngine {
@@ -213,7 +213,7 @@ final class EngineTests: XCTestCase {
         let task = Task { await engine.run() }
 
         await waitFor { events.first { if case .connected(let s) = $0 { return s } else { return nil } } != nil }
-        let summary = events.first { if case .connected(let s) = $0 { return s } else { return nil } }
+        let summary: CameraSummary? = events.first { if case .connected(let s) = $0 { return s } else { return nil } }
         XCTAssertEqual(summary?.model?.name, "645Z")
         XCTAssertEqual(summary?.vendorMode, true)
 
@@ -237,7 +237,7 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(cam.lock.sync { cam.acknowledged }, [0x0010_0004], "the new file is acknowledged with 0x9003")
         let blocks = cam.lock.sync { cam.log.filter { $0.code == PTPCode.getPartialObject } }
         XCTAssertEqual(blocks.count, 3, "700 000 bytes in 256 KB blocks")
-        let problems = events.lock.sync { events.events.compactMap { if case .problem(let p) = $0 { return p } else { return nil } } }
+        let problems: [String] = events.lock.sync { events.events.compactMap { (e: TetherEvent) -> String? in if case .problem(let p) = e { return p } else { return nil } } }
         XCTAssertEqual(problems, [])
     }
 
@@ -314,7 +314,7 @@ final class EngineTests: XCTestCase {
         let engine = makeEngine(cam, writer: MemoryWriter(), events: events)
         let task = Task { await engine.run() }
         await waitFor { events.first { if case .controls(let c) = $0, c.count == 4 { return c } else { return nil } } != nil }
-        let controls = events.first { if case .controls(let c) = $0, c.count == 4 { return c } else { return nil } } ?? []
+        let controls: [ExposureControl] = events.first { if case .controls(let c) = $0, c.count == 4 { return c } else { return nil } } ?? []
         XCTAssertEqual(controls.map(\.kind), [.aperture, .shutter, .iso, .exposureComp])
         XCTAssertEqual(controls.first?.currentLabel, "f/8")
 
@@ -334,7 +334,8 @@ final class EngineTests: XCTestCase {
                                   writer: MemoryWriter(), log: { _ in }, emit: { events.add($0) })
         let task = Task { await engine.run() }
         await waitFor { events.first { if case .connected(let s) = $0 { return s } else { return nil } } != nil }
-        XCTAssertEqual(events.first { if case .connected(let s) = $0 { return s.vendorMode } else { return nil } }, false)
+        let vendorMode: Bool? = events.first { if case .connected(let s) = $0 { return s.vendorMode } else { return nil } }
+        XCTAssertEqual(vendorMode, false)
         XCTAssertFalse(cam.operations.contains(PentaxOp.setVendorMode))
         await engine.stop()
         await task.value
